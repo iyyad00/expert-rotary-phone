@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculatrice Classique</title>
+    <!-- Utilisation de Tailwind CSS pour la base et la réactivité -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS de Camouflage (Style 2012 - Skeuomorphisme) */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif; /* Police de l'époque */
+            background: linear-gradient(to bottom right, #f0f0f0, #d0d0d0); /* Dégradé de fond subtil */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .calculator {
+            max-width: 320px;
+            width: 95%;
+            background-color: #fcfcfc; /* Fond de la calculette très clair */
+            border: 1px solid #c0c0c0; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 8px; 
+            padding: 10px;
+        }
+        .display {
+            /* Look de l'écran LCD de l'époque */
+            background-color: #2e2e2e; 
+            color: #ffffff;
+            font-size: 3.5rem;
+            text-align: right;
+            padding: 15px 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            height: 90px;
+            font-weight: bold;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px; 
+        }
+        .btn {
+            /* Boutons avec un dégradé subtil */
+            background: linear-gradient(to bottom, #eeeeee 0%, #dddddd 100%);
+            color: #444444;
+            font-size: 1.5rem;
+            height: 65px;
+            border: 1px solid #c0c0c0;
+            border-radius: 4px; 
+            transition: background 0.1s;
+            font-weight: 600;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15); 
+            cursor: pointer;
+            outline: none;
+        }
+        .btn:active {
+            background: #cccccc;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3); 
+            transform: translateY(0.5px);
+        }
+        .btn-op {
+            background: linear-gradient(to bottom, #d6e8ff 0%, #a0c0ff 100%);
+            color: #004d99;
+            border-color: #99bbff;
+        }
+        .btn-eq {
+            background: linear-gradient(to bottom, #ff9966 0%, #ff6600 100%); 
+            color: #ffffff;
+            border-color: #cc5200;
+            font-size: 1.8rem;
+        }
+        .btn-clear {
+            background: linear-gradient(to bottom, #ffffff 0%, #e0e0e0 100%);
+            color: #808080;
+            border-color: #c0c0c0;
+        }
+        .zero-span {
+            grid-column: span 2;
+            border-radius: 4px;
+            text-align: left;
+            padding-left: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="grid-buttons">
+        <!-- Ligne 1 -->
+        <button class="btn btn-clear" onclick="clearDisplay()">AC</button>
+        <button class="btn btn-op" onclick="appendOperator('/')">÷</button>
+        <button class="btn btn-op" onclick="appendOperator('*')">×</button>
+        <button class="btn btn-op" onclick="backspace()">&#x232B;</button>
+
+        <!-- Ligne 2 -->
+        <button class="btn" onclick="appendDigit('7')">7</button>
+        <button class="btn" onclick="appendDigit('8')">8</button>
+        <button class="btn" onclick="appendDigit('9')">9</button>
+        <button class="btn btn-op" onclick="appendOperator('-')">-</button>
+
+        <!-- Ligne 3 -->
+        <button class="btn" onclick="appendDigit('4')">4</button>
+        <button class="btn" onclick="appendDigit('5')">5</button>
+        <button class="btn" onclick="appendDigit('6')">6</button>
+        <button class="btn btn-op" onclick="appendOperator('+')">+</button>
+
+        <!-- Ligne 4 -->
+        <button class="btn" onclick="appendDigit('1')">1</button>
+        <button class="btn" onclick="appendDigit('2')">2</button>
+        <button class="btn" onclick="appendDigit('3')">3</button>
+        <button class="btn btn-eq" onclick="calculate()">=</button>
+
+        <!-- Ligne 5 (Base) -->
+        <button class="btn zero-span" onclick="appendDigit('0')">0</button>
+        <button class="btn" onclick="appendDigit('.')">.</button>
+        <button class="btn btn-eq" onclick="calculate()">=</button> 
+    </div>
+</div>
+
+<script>
+    let currentInput = '0';
+    const display = document.getElementById('display');
+    const SECRET_CODE = '2012'; // Le code secret : 2012
+    // L'URI (Uniform Resource Identifier) que l'application Android doit intercepter
+    const DEEP_LINK_URI = 'monapp://commande-secrete/wipe'; 
+
+    function updateDisplay() {
+        if (currentInput.length > 15) {
+            display.textContent = currentInput.substring(0, 15) + '...';
+        } else {
+            display.textContent = currentInput;
+        }
+    }
+
+    function clearDisplay() {
+        currentInput = '0';
+        updateDisplay();
+    }
+
+    function backspace() {
+        if (currentInput === 'Erreur') {
+             currentInput = '0';
+        } else if (currentInput.length > 1) {
+            currentInput = currentInput.slice(0, -1);
+        } else {
+            currentInput = '0';
+        }
+        updateDisplay();
+    }
+
+    function appendDigit(digit) {
+        if (currentInput === '0' && digit !== '.') {
+            currentInput = digit;
+        } else if (currentInput === 'Erreur') {
+            currentInput = digit;
+        } else {
+            if (digit === '.' && currentInput.includes('.')) return; 
+            currentInput += digit;
+        }
+        updateDisplay();
+    }
+
+    function appendOperator(operator) {
+        const lastChar = currentInput.slice(-1);
+        if ('+-*/'.includes(lastChar)) {
+            currentInput = currentInput.slice(0, -1) + operator;
+        } else if (currentInput !== '0' && currentInput !== 'Erreur') {
+            currentInput += operator;
+        }
+        updateDisplay();
+    }
+
+    // Fonction de calcul standard et de DÉCLENCHEUR SECRET
+    function calculate() {
+        // 1. Déclenchement de la commande secrète
+        if (currentInput === SECRET_CODE) {
+            console.log("Séquence secrète détectée ! Tentative d'ouverture du Deep Link.");
+            
+            // C'est la ligne CRUCIALE qui appelle l'application Android via l'URI
+            window.location.href = DEEP_LINK_URI;
+
+            display.textContent = "ACTIVATION...";
+            setTimeout(clearDisplay, 2000); 
+
+            currentInput = '0';
+            return; 
+        }
+
+        // 2. Calcul normal
+        try {
+            let expression = currentInput.replace(/÷/g, '/').replace(/×/g, '*');
+            // Utilisation d'une fonction pour l'évaluation afin de séparer le contexte
+            let result = new Function('return ' + expression)();
+            
+            currentInput = String(Math.round(result * 10000) / 10000); 
+            updateDisplay();
+
+        } catch (e) {
+            currentInput = 'Erreur';
+            updateDisplay();
+        }
+    }
+
+    window.onload = updateDisplay;
+</script>
+
+</body>
+</html>
